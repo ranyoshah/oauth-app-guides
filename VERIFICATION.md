@@ -83,3 +83,24 @@ On 2026-12-06 we generated a Zoom guide on the live site with a new free-tier Ge
 | The model titled the guide "Zoom OAuth App" | The app name is now normalised |
 
 **Limitation this exposes:** with a new free key there's no live web search, so guides are only as current as the official pages the model knows to look for. With an Anthropic key (or a Gemini key that has grounding) the agent searches the web.
+
+## 6. Spot-check of 10 live agent guides (free Gemini key)
+
+On 2026-12-06 we generated guides for 10 apps outside the library on the live site, then compared each against what we already knew about the provider. All ran on `gemini-3.5-flash-lite` in read mode (official docs pages only, no web search), in 8–17 seconds each.
+
+| App | Rating | Pages loaded | 📄 / ❓ | Our assessment |
+|---|---|---|---|---|
+| Salesforce | 3 Moderate | 6 | 13 / 2 | Solid: internal/sandbox vs AppExchange security review |
+| QuickBooks | 4 Hard | 7 | 13 / 0 | Solid: sandbox first, production keys need review |
+| Microsoft Outlook | 3 Moderate | 6 | 18 / 0 | Solid: single-tenant vs multi-tenant, admin consent |
+| Instagram | 3 Moderate | 6 | 16 / 0 | Facts right (Meta App Review, Business Verification), but we'd rate it **Hard**: real users need App Review |
+| Reddit | 4 Hard | 3 | 8 / 0 | Direction right (approval required); thin |
+| Discord | 3 Moderate | 8 | 14 / 0 | Plausible; **check** the "10,000 users" review threshold against Discord's bot-verification rules |
+| Spotify | 3 Moderate | 7 | 19 / 0 | Structure right (Development vs Extended Quota mode), but likely **misses** Spotify's 2025 tightening of Extended Quota eligibility |
+| Dropbox | 3 Moderate | 2 | 17 / 0 | Likely **misses** the user cap on apps in development status |
+| Shopify | 3 Moderate | 3 | 3 / 10 | **Weak**: most claims uncertain; the guide's own evidence line shows it |
+| Jira | 3 Moderate | 2 | 9 / 3 | **Weak**: hands-on time, wait and "while you wait" all unknown |
+
+**What this shows:** the evidence labels track quality. The weak guides (Shopify, Jira) are visibly weak. The main failure mode is *omission*: without web search, the agent misses rules that live outside the pages it guessed (Dropbox, Spotify). The difficulty rating also sometimes runs soft (Instagram). Fixes: a key with search (Claude or paid Gemini), a second "what changed recently?" pass, and human review before a guide joins the library.
+
+Items marked "likely misses" or "check" come from our own background knowledge and weren't re-verified in this pass.

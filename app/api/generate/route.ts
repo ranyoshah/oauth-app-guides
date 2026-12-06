@@ -58,8 +58,11 @@ export async function POST(req: Request) {
         for await (const ev of agent) {
           if (ev.type === "done") {
             // Models sometimes name the guide "Zoom OAuth App" or "Slack API": keep just the app name.
-            ev.guide.app =
-              (ev.guide.app || app).replace(/\s+(OAuth\s+App|OAuth|API|App|Integration)s?$/i, "").trim() || app;
+            // If the model's name starts with what the user typed, use the user's wording.
+            const named = (ev.guide.app || app).trim();
+            ev.guide.app = named.toLowerCase().startsWith(app.toLowerCase())
+              ? app
+              : named.replace(/\s+(OAuth\s+App|OAuth|API|Integration)s?$/i, "").trim() || app;
             ev.guide.slug = slugify(ev.guide.app || app);
             ev.id = await saveGuide(ev.guide).catch(() => undefined);
           }
