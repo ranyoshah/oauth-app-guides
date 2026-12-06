@@ -173,6 +173,8 @@ export default function Generator() {
                 for lacking a source the agent actually opened
                 {report.removedUnseenUrls.length > 0 && <> ({report.removedUnseenUrls.length} unseen URL(s) removed)</>}.
               </>
+            ) : guide.sources.length === 0 ? (
+              <b>No pages could be read for this app, so every claim is marked ❓ uncertain.</b>
             ) : (
               <>Every cited URL was one the agent actually saw.</>
             )}
