@@ -1,0 +1,226 @@
+{
+  "slug": "github",
+  "app": "GitHub",
+  "website": "https://github.com",
+  "category": "Developer tools",
+  "consoleUrl": "https://github.com/settings/developers",
+  "summary": "The easiest provider in this library. You can register an OAuth app in about five minutes, and no review is needed for any user to connect. The only real decision is OAuth App or GitHub App: GitHub recommends GitHub Apps, but an OAuth App is the simplest fit when an agent needs to act as the signed-in user across their repos.",
+  "difficulty": {
+    "level": 1,
+    "rationale": "Self-serve registration, no provider review, works for every GitHub user immediately."
+  },
+  "timeline": {
+    "buildTime": "5–15 minutes",
+    "approvalWait": "None",
+    "beforeApproval": "Nothing is gated: any GitHub user can authorize the app as soon as it's registered."
+  },
+  "variants": [
+    {
+      "name": "OAuth App (act as the user)",
+      "when": "Agent acts on behalf of the signed-in user with classic scopes (repo, read:org, …).",
+      "level": 1,
+      "wait": "None",
+      "evidence": "tested",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      ]
+    },
+    {
+      "name": "GitHub App (installed on repos/orgs)",
+      "when": "You want fine-grained permissions, short-lived tokens, or the app to act as its own bot identity.",
+      "level": 1,
+      "wait": "None, but org owners must approve installs that need org permissions",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+      ]
+    },
+    {
+      "name": "Your users' org restricts OAuth apps",
+      "when": "A user's organization has OAuth app access restrictions turned on.",
+      "level": 2,
+      "wait": "Until an org owner approves your app (outside your control)",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "text": "A GitHub account. Register under an organization if the app should outlive any one employee's account.",
+      "evidence": "uncertain",
+      "note": "Best practice, inferred; not a GitHub requirement."
+    },
+    {
+      "text": "A homepage URL and at least one redirect URI (where GitHub sends users back with the code). You can add up to 10 redirect URIs.",
+      "evidence": "tested",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      ],
+      "note": "Console now labels this 'Redirect URIs' with an 'Add redirect URI' button; older docs say 'Authorization callback URL'."
+    },
+    {
+      "text": "A safe place to store the client secret (a secrets manager or your integration platform's auth config).",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "title": "Choose OAuth App vs GitHub App",
+      "owner": "you",
+      "duration": "2 minutes",
+      "steps": [
+        {
+          "text": "GitHub generally prefers GitHub Apps: fine-grained permissions, user control over which repos, short-lived tokens.",
+          "evidence": "sourced",
+          "sources": [
+            "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+          ]
+        },
+        {
+          "text": "An OAuth App acts as the user and can reach everything that user can reach. That's simplest for agent actions on the user's behalf.",
+          "evidence": "sourced",
+          "sources": [
+            "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Register the OAuth App",
+      "owner": "you + agent",
+      "duration": "5 minutes",
+      "steps": [
+        {
+          "text": "Go to Settings → Developer settings → OAuth Apps → New OAuth app (direct link: github.com/settings/applications/new).",
+          "evidence": "tested",
+          "sources": [
+            "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+          ]
+        },
+        {
+          "text": "Fill in Application name and Homepage URL (required) and an optional description, then add your redirect URI(s).",
+          "evidence": "tested",
+          "sources": [
+            "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+          ]
+        },
+        {
+          "text": "Leave 'Allow wildcard matching' off unless you control every subdomain and path it would match.",
+          "evidence": "tested",
+          "note": "Option seen in the console; GitHub warns about it inline."
+        },
+        {
+          "text": "Decide on 'Expire user access tokens'. It's checked by default and makes GitHub issue refresh tokens, so your integration must handle refresh.",
+          "evidence": "tested",
+          "sources": [
+            "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+          ]
+        },
+        {
+          "text": "Click Register application. The app is live immediately, with no review step.",
+          "evidence": "tested"
+        }
+      ]
+    },
+    {
+      "title": "Get credentials and connect",
+      "owner": "you",
+      "duration": "5 minutes",
+      "steps": [
+        {
+          "text": "The Client ID is shown right away on the app page. Click 'Generate a new client secret' to create the secret, and store it immediately.",
+          "evidence": "tested",
+          "note": "We didn't generate a secret during testing; GitHub may ask you to re-authenticate."
+        },
+        {
+          "text": "Add the Client ID and secret to your integration's auth config, then run one test authorization with your own account.",
+          "evidence": "uncertain",
+          "note": "Generic integration step; depends on your stack."
+        }
+      ]
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "A brand-new app's consent screen shows trust signals to users: 'Not owned or operated by GitHub', 'Created less than a day ago', 'Fewer than 10 GitHub users'. Expect some users to hesitate until the app has history.",
+      "evidence": "tested",
+      "note": "Seen on our test app's authorize page (screenshot in repo)."
+    },
+    {
+      "text": "Requesting the classic 'repo' scope shows users 'Repositories: Public and private'. Request narrower scopes when you can.",
+      "evidence": "tested"
+    },
+    {
+      "text": "Up to 10 callback URLs per app, and up to 100 OAuth apps per user or org. Use separate apps for dev and prod if you need more.",
+      "evidence": "tested",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      ]
+    },
+    {
+      "text": "Organization owners can require approval before an OAuth app touches org resources. Your app works for the user but can't see their org's repos until approved.",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+      ]
+    },
+    {
+      "text": "Everything on the registration form is public. Don't put internal URLs in it.",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Authorization fails with a redirect_uri mismatch.",
+      "fix": "The redirect URI your integration sends must match a registered callback URL. Add the exact URL (scheme, host, path) in the app settings.",
+      "evidence": "uncertain"
+    },
+    {
+      "problem": "User connected successfully but the agent can't see their organization's repos.",
+      "fix": "The org has OAuth app restrictions on. Ask the user to request access, and an org owner approves it under the org's third-party access settings.",
+      "evidence": "sourced",
+      "sources": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+      ]
+    }
+  ],
+  "agentCan": [
+    "Open the Developer settings page and pre-fill name, homepage and redirect URIs",
+    "Check that the redirect URI matches your integration's and that wildcard matching is off",
+    "Open the authorize URL to confirm the consent screen works and shows the scopes you expect"
+  ],
+  "youMust": [
+    "Be signed in to the GitHub account or org that will own the app",
+    "Generate the client secret and store it safely (it may require re-authentication)"
+  ],
+  "openQuestions": [
+    "Whether to migrate to a GitHub App later depends on whether your users are mostly individuals or organizations."
+  ],
+  "sources": [
+    {
+      "title": "GitHub Docs: Creating an OAuth app",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+    },
+    {
+      "title": "GitHub Docs: Differences between GitHub Apps and OAuth apps",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps"
+    }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": [
+      "2026-12-06: Registered a test OAuth App ('OAuth Guide Test - delete me') in a personal GitHub account via Claude in Chrome. Registration was instant with no review; the Client ID appeared immediately; the authorize URL showed a working consent screen. We didn't click Authorize or generate a client secret.",
+      "Corrections from testing: the console says 'Redirect URIs' (up to 10, with an optional wildcard-matching checkbox), not 'Authorization callback URL'; 'Expire user access tokens' is on by default.",
+      "Not tested: GitHub Apps, org OAuth access restrictions, Marketplace listing."
+    ]
+  }
+}

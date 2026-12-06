@@ -1,0 +1,127 @@
+{
+  "slug": "slack",
+  "app": "Slack",
+  "website": "https://slack.com",
+  "category": "Communication",
+  "consoleUrl": "https://api.slack.com/apps",
+  "summary": "Creating a Slack app and letting other workspaces install it takes under an hour, with no review. The catch is reading messages: since May 29, 2025, apps distributed outside the Slack Marketplace can call conversations.history and conversations.replies only about once a minute. An agent that reads channel history at any scale effectively needs Marketplace approval, and that review can take up to 10 weeks.",
+  "difficulty": {
+    "level": 2,
+    "rationale": "Easy for agents that post, react or act. It becomes Hard (4) if the agent reads message history for many users: only Marketplace-approved apps avoid the 1-request-per-minute cap."
+  },
+  "timeline": {
+    "buildTime": "20–45 minutes",
+    "approvalWait": "None to distribute. Marketplace review, if needed: up to 10 business days for preliminary feedback plus up to 10 weeks for functional review.",
+    "beforeApproval": "Any workspace can install via your shareable 'Add to Slack' link, but message-history reads are capped at roughly 1 request/min and 15 messages per call."
+  },
+  "variants": [
+    {
+      "name": "Internal app (your own workspace only)",
+      "when": "Only your team uses it.",
+      "level": 1,
+      "wait": "None",
+      "evidence": "sourced",
+      "sources": ["https://docs.slack.dev/apis/web-api/rate-limits"]
+    },
+    {
+      "name": "Distributed, unlisted: posting and actions",
+      "when": "Other workspaces install it; the agent sends messages, reacts, manages channels.",
+      "level": 2,
+      "wait": "None: activating public distribution is instant",
+      "evidence": "sourced",
+      "sources": ["https://docs.slack.dev/distribution", "https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app"]
+    },
+    {
+      "name": "Distributed, unlisted: reads message history",
+      "when": "Agent calls conversations.history / conversations.replies (summaries, search, Q&A over channels).",
+      "level": 3,
+      "wait": "None, but capped at 1 request/min and 15 objects per call",
+      "evidence": "sourced",
+      "sources": ["https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"]
+    },
+    {
+      "name": "Slack Marketplace listing",
+      "when": "You need normal rate limits for history reads, or want discovery in the Marketplace.",
+      "level": 4,
+      "wait": "Preliminary review ≤10 business days; functional review up to 10 weeks",
+      "evidence": "sourced",
+      "sources": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"]
+    }
+  ],
+  "requirements": [
+    { "text": "A Slack workspace to develop in. It becomes the app's home workspace.", "evidence": "sourced", "sources": ["https://docs.slack.dev/tools/java-slack-sdk/guides/app-distribution"] },
+    { "text": "HTTPS for your OAuth redirect URL. Slack requires SSL for apps installable by other workspaces.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution"] },
+    { "text": "No hard-coded tokens or webhook URLs in your code. You tick a checkbox confirming this before distribution.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution", "https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app"] },
+    { "text": "For Marketplace only: a minimum number of active workspace installs. Slack's sources disagree on whether it's 5 or 10.", "evidence": "uncertain", "sources": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide", "https://api.slack.com/changelog/automation"], "note": "The review guide says 10+ active workspaces (used in the last 28 days). A July 2025 changelog entry announced a cut to 5 from Aug 11, 2025. Confirm in the submission form." }
+  ],
+  "stages": [
+    {
+      "title": "Create the app",
+      "owner": "you + agent",
+      "duration": "10 minutes",
+      "steps": [
+        { "text": "At api.slack.com/apps, click Create New App, start from scratch (or from a manifest), name it, and pick your development workspace.", "evidence": "uncertain" },
+        { "text": "Under OAuth & Permissions, add the bot and/or user token scopes your agent needs. Request the minimum.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution"] },
+        { "text": "Add your HTTPS redirect URL under OAuth & Permissions → Redirect URLs.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution"] }
+      ]
+    },
+    {
+      "title": "Activate public distribution",
+      "owner": "you",
+      "duration": "5 minutes",
+      "steps": [
+        { "text": "Go to Settings → Manage Distribution and complete the checklist (redirect URL set, hard-coded info removed).", "evidence": "sourced", "sources": ["https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app"] },
+        { "text": "Click Activate Public Distribution. No review; it takes effect immediately and gives you a shareable install URL.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution", "https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app"] }
+      ]
+    },
+    {
+      "title": "Decide whether you need the Marketplace",
+      "owner": "you",
+      "duration": "Decision: minutes. Review: up to ~10 weeks.",
+      "steps": [
+        { "text": "If your agent reads conversation history, unlisted apps get 1 request/min and 15 objects per call. Plan for Marketplace review or design around it.", "evidence": "sourced", "sources": ["https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"] },
+        { "text": "Get real installs on other active workspaces first; submissions below the minimum are blocked automatically.", "evidence": "sourced", "sources": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"] },
+        { "text": "Submit for review: preliminary feedback within up to 10 business days, functional review up to 10 weeks for new apps.", "evidence": "sourced", "sources": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"] }
+      ]
+    }
+  ],
+  "gotchas": [
+    { "text": "The history rate limit applies to new unlisted apps created after May 29, 2025 and to new installs of older ones. Slack said it would extend to existing installs of unlisted apps on March 3, 2026.", "evidence": "sourced", "sources": ["https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps", "https://api.slack.com/changelog/2025-05-terms-rate-limit-update-and-faq"] },
+    { "text": "Slack's updated API terms describe the Marketplace as the appropriate channel for commercially distributing Slack apps. Check the terms if you're selling an unlisted app.", "evidence": "sourced", "sources": ["https://api.slack.com/changelog/deprecations"] },
+    { "text": "Deactivating public distribution later removes the app from every workspace except the home one.", "evidence": "sourced", "sources": ["https://docs.slack.dev/distribution"] },
+    { "text": "If you use Composio: its managed 'Standard' Slack app is Slack-approved with higher rate limits but doesn't receive the four message-received triggers. Bring your own app if you need those.", "evidence": "sourced", "sources": ["https://docs.composio.dev/toolkits/managed-auth"] }
+  ],
+  "blockers": [
+    { "problem": "Installing in another workspace fails with invalid_team_for_non_distributed_app.", "fix": "Public distribution isn't activated. Finish the Manage Distribution checklist and click Activate Public Distribution.", "evidence": "sourced", "sources": ["https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app"] },
+    { "problem": "Agent hits HTTP 429 on conversations.history.", "fix": "Expected for unlisted apps (Tier 1). Cache history, use the Events API to receive messages as they arrive instead of polling, or pursue Marketplace approval.", "evidence": "sourced", "sources": ["https://docs.slack.dev/apis/web-api/rate-limits", "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps"] },
+    { "problem": "Marketplace submission button is blocked.", "fix": "You don't have enough active workspace installs yet. Get pilot customers on the unlisted app first.", "evidence": "sourced", "sources": ["https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"] }
+  ],
+  "agentCan": [
+    "Generate an app manifest with your scopes and redirect URL so creation is one paste",
+    "Walk the Manage Distribution checklist and confirm each item is green",
+    "Check whether your planned API calls fall under the non-Marketplace rate limits"
+  ],
+  "youMust": [
+    "Create the app in a workspace you're signed in to",
+    "Confirm no hard-coded tokens remain (it's an attestation)",
+    "Gather real installs and submit to the Marketplace yourself if you need it"
+  ],
+  "openQuestions": [
+    "Current Marketplace minimum: 5 or 10 active workspaces (sources conflict).",
+    "Exact rate limits granted after Marketplace approval for your specific methods."
+  ],
+  "sources": [
+    { "title": "Slack: App lifecycle & distribution", "url": "https://docs.slack.dev/distribution" },
+    { "title": "Slack changelog: Rate limit changes for non-Marketplace apps (May 2025)", "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps" },
+    { "title": "Slack: Rate limits", "url": "https://docs.slack.dev/apis/web-api/rate-limits" },
+    { "title": "Slack Marketplace review guide", "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide" },
+    { "title": "Slack changelog (Marketplace entry requirements)", "url": "https://api.slack.com/changelog/automation" },
+    { "title": "Nango: Fix invalid_team_for_non_distributed_app", "url": "https://nango.dev/blog/fix-slack-oauth-error-invalid-team-for-non-distributed-app" },
+    { "title": "Composio: Managed OAuth apps", "url": "https://docs.composio.dev/toolkits/managed-auth" }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": []
+  }
+}

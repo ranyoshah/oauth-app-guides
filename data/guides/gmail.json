@@ -1,0 +1,145 @@
+{
+  "slug": "gmail",
+  "app": "Gmail",
+  "website": "https://mail.google.com",
+  "category": "Email",
+  "consoleUrl": "https://console.cloud.google.com/auth/overview",
+  "summary": "Setup takes an afternoon, but approval is driven entirely by scopes. Sending mail (gmail.send) is a 'sensitive' scope: you need Google verification, which Google says can take up to about 10 days. Reading or modifying mail (gmail.readonly, gmail.modify) is 'restricted': you need verification plus an annual third-party security assessment (CASA), which is paid. Until you're verified you're in Testing mode, limited to 100 test users whose authorizations expire every 7 days.",
+  "difficulty": {
+    "level": 4,
+    "rationale": "Most agent use cases read email, which needs restricted scopes. That means mandatory verification and a paid annual CASA assessment before real users can connect."
+  },
+  "timeline": {
+    "buildTime": "2–4 hours (project, consent screen, client, domain verification, privacy policy)",
+    "approvalWait": "Restricted scopes: several weeks or more (Google's FAQ lists about 6 weeks for restricted-scope review), plus the CASA assessment. Sensitive only: up to about 10 days.",
+    "beforeApproval": "Testing mode: up to 100 named test users; their authorizations and refresh tokens expire after 7 days. Internal (Workspace-only) apps skip verification entirely."
+  },
+  "variants": [
+    {
+      "name": "Internal (your Google Workspace org only)",
+      "when": "All users belong to your own Google Workspace organization.",
+      "level": 1,
+      "wait": "None: verification not required",
+      "evidence": "sourced",
+      "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"]
+    },
+    {
+      "name": "Labels or add-on scopes (non-sensitive)",
+      "when": "gmail.labels and similar non-sensitive scopes only.",
+      "level": 2,
+      "wait": "Brand verification, typically a few business days",
+      "evidence": "sourced",
+      "sources": ["https://developers.google.com/workspace/gmail/api/auth/scopes", "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+    },
+    {
+      "name": "Send only (sensitive)",
+      "when": "gmail.send: the agent sends mail but never reads it.",
+      "level": 3,
+      "wait": "Sensitive scope verification, up to ~10 days",
+      "evidence": "sourced",
+      "sources": ["https://developers.google.com/workspace/gmail/api/auth/scopes", "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"]
+    },
+    {
+      "name": "Read / modify / drafts (restricted)",
+      "when": "gmail.readonly, gmail.modify, gmail.compose, gmail.metadata, or full mail.google.com access.",
+      "level": 4,
+      "wait": "Weeks of verification, then an annual CASA assessment by an authorized lab",
+      "evidence": "sourced",
+      "sources": ["https://developers.google.com/workspace/gmail/api/auth/scopes", "https://support.google.com/cloud/answer/13465431", "https://support.google.com/cloud/answer/13463817"]
+    }
+  ],
+  "requirements": [
+    { "text": "A Google Cloud project with the Gmail API enabled and a configured consent screen (Google Auth Platform).", "evidence": "sourced", "sources": ["https://developers.google.com/workspace/gmail/api/auth/scopes"] },
+    { "text": "A homepage on a domain you own, verified in Google Search Console by a project Owner or Editor.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/13464321", "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"] },
+    { "text": "A privacy policy on the same domain, linked from the homepage and the consent screen, that discloses how Google user data is used (including Limited Use for restricted scopes).", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/13464321"] },
+    { "text": "A demo video showing the consent flow and how each scope is used, plus a written justification for each sensitive/restricted scope.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification", "https://support.google.com/cloud/answer/13464321"] },
+    { "text": "For restricted scopes: budget for a CASA assessment from an authorized lab. Community reports put Tier 2 at about $540–$720 per year with Google's preferred lab.", "evidence": "uncertain", "sources": ["https://groups.google.com/g/google-apps-script-community/c/XgsHT2Fr7u8", "https://dev.to/rem4ik4ever/my-saas-passed-casa-tier-2-assessment-and-yours-can-to-here-is-how-1b20"], "note": "Prices are community-reported, not from Google. Google confirms the assessment is annual and done by a third party." }
+  ],
+  "stages": [
+    {
+      "title": "Set up the project and consent screen",
+      "owner": "you + agent",
+      "duration": "1 hour",
+      "steps": [
+        { "text": "Create a Google Cloud project and enable the Gmail API.", "evidence": "uncertain", "note": "Standard step; not re-checked in the console." },
+        { "text": "Configure the consent screen: app name, support email, homepage, privacy policy, authorized domain; choose External user type.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/10311615"] },
+        { "text": "Declare every scope on the Data Access page. Google groups them into sensitive and restricted so you can see what review you face.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"] },
+        { "text": "Create a Web application OAuth client and add your redirect URIs; copy the client ID and secret.", "evidence": "uncertain" }
+      ]
+    },
+    {
+      "title": "Build and test in Testing mode",
+      "owner": "you",
+      "duration": "Parallel with review",
+      "steps": [
+        { "text": "Add up to 100 test users. Only they can authorize while the app is in Testing.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945"] },
+        { "text": "Expect re-authorization every 7 days in Testing: refresh tokens expire too.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/10311615"] }
+      ]
+    },
+    {
+      "title": "Prepare and submit verification",
+      "owner": "you",
+      "duration": "1–2 days of prep",
+      "steps": [
+        { "text": "Narrow scopes first: request the minimum. Google rejects requests for data 'for future features'.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/13464321", "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"] },
+        { "text": "Verify domain ownership, publish the privacy policy, record the demo video, then submit from the Verification Center.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"] }
+      ]
+    },
+    {
+      "title": "Security assessment (restricted scopes only)",
+      "owner": "provider",
+      "duration": "Weeks; repeats yearly",
+      "steps": [
+        { "text": "CASA is the final step of restricted-scope review. Google's team contacts you when it's time to start.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/13465431"] },
+        { "text": "Required if restricted data is stored on or passes through your servers. Google emails you yearly to recertify.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"] },
+        { "text": "The free Tier 2 self-scan option was removed; assessments now go through an authorized lab.", "evidence": "uncertain", "sources": ["https://groups.google.com/g/google-apps-script-community/c/XgsHT2Fr7u8"], "note": "Quoted Google email in a community thread (2024)." }
+      ]
+    }
+  ],
+  "gotchas": [
+    { "text": "Most useful Gmail scopes are restricted, including gmail.readonly, gmail.modify, gmail.compose and gmail.metadata. Only gmail.send (and some add-on scopes) are merely sensitive.", "evidence": "sourced", "sources": ["https://developers.google.com/workspace/gmail/api/auth/scopes"] },
+    { "text": "Adding a new restricted scope later can trigger a re-assessment.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"] },
+    { "text": "Every OAuth client in a project that requests restricted scopes must be ready when you submit. Keep experiments in a separate project.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/13463817"] },
+    { "text": "Google Workspace admins can block sensitive scopes for apps they haven't marked trusted, even after you're verified.", "evidence": "sourced", "sources": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"] },
+    { "text": "An unverified app published to production shows the 'unverified app' warning, with a 100-user lifetime cap.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/15549945", "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview"] }
+  ],
+  "blockers": [
+    { "problem": "Users' connections break every week during testing.", "fix": "Expected in Testing mode (7-day expiry). Re-authorize, or finish verification and move to In production.", "evidence": "sourced", "sources": ["https://support.google.com/cloud/answer/10311615"] },
+    { "problem": "Verification bounced: demo video or privacy policy rejected.", "fix": "Make the video public and show the consent screen with your client ID plus each scope in use. Add explicit data-protection and Limited Use language to the privacy policy.", "evidence": "sourced", "sources": ["https://groups.google.com/g/buildwithai/c/ehh50cf3RLQ", "https://support.google.com/cloud/answer/13464321"] },
+    { "problem": "CASA cost or timeline is too much for v1.", "fix": "Ship with gmail.send only (sensitive) or as an Internal app, and add read scopes later.", "evidence": "uncertain", "note": "Product recommendation, not a Google rule." }
+  ],
+  "agentCan": [
+    "Classify your planned scopes into non-sensitive / sensitive / restricted and propose narrower ones",
+    "Fill in the consent screen fields and declare scopes in Cloud Console",
+    "Draft the scope justifications, privacy-policy sections and a demo-video script",
+    "Check your homepage and privacy policy against Google's checklist before you submit"
+  ],
+  "youMust": [
+    "Own and verify the domain in Search Console",
+    "Record the demo video and submit verification",
+    "Contract and pay a CASA lab, and complete the assessment yearly",
+    "Answer Google's reviewer emails promptly (missed notices can cost API access)"
+  ],
+  "openQuestions": [
+    "Your CASA tier and price depend on the app; Google assigns the tier.",
+    "Actual review times vary widely, and Google's published estimates are best-case."
+  ],
+  "sources": [
+    { "title": "Gmail API scopes (sensitivity table)", "url": "https://developers.google.com/workspace/gmail/api/auth/scopes" },
+    { "title": "Google: OAuth production readiness overview", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview" },
+    { "title": "Google: Sensitive scope verification", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification" },
+    { "title": "Google: Restricted scope verification", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification" },
+    { "title": "Google Cloud Help: Verification requirements", "url": "https://support.google.com/cloud/answer/13464321" },
+    { "title": "Google Cloud Help: Verification FAQ", "url": "https://support.google.com/cloud/answer/13463817" },
+    { "title": "Google Cloud Help: Security Assessment (CASA)", "url": "https://support.google.com/cloud/answer/13465431" },
+    { "title": "Google Cloud Help: Manage app audience", "url": "https://support.google.com/cloud/answer/15549945" },
+    { "title": "Google Cloud Help: Setting up your OAuth consent screen", "url": "https://support.google.com/cloud/answer/10311615" }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": [
+      "Not attempted in the console: Google verification can't be meaningfully tested without a real domain and app. All Gmail claims are from documentation or community reports."
+    ]
+  }
+}

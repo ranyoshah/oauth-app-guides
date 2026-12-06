@@ -1,0 +1,123 @@
+{
+  "slug": "hubspot",
+  "app": "HubSpot",
+  "website": "https://www.hubspot.com",
+  "category": "CRM",
+  "consoleUrl": "https://developers.hubspot.com",
+  "summary": "You can have a working HubSpot OAuth app the same day, but it's capped. Apps on the current developer platform (2025.2+) with marketplace distribution can be installed in only 25 accounts until they're listed on the HubSpot Marketplace. Listing needs 3 active installs from unaffiliated customers and a manual review. Agent builders should note that 'AI connectors' face an extra rule: to be listed, they must be built on HubSpot's MCP server.",
+  "difficulty": {
+    "level": 3,
+    "rationale": "Works immediately, but capped at 25 installs until a reviewed Marketplace listing. Setup is CLI-based, which takes longer than a web form."
+  },
+  "timeline": {
+    "buildTime": "1–2 hours (install CLI, create and upload a project)",
+    "approvalWait": "Marketplace review time isn't published. You first need 3 active installs from unaffiliated accounts.",
+    "beforeApproval": "Up to 25 customer accounts can install a marketplace-distribution app; developer test accounts don't count."
+  },
+  "variants": [
+    {
+      "name": "Private distribution",
+      "when": "A small, known set of customer accounts (allowlisted).",
+      "level": 2,
+      "wait": "None; up to 10 customers (100 for Solution Partners)",
+      "evidence": "sourced",
+      "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"]
+    },
+    {
+      "name": "Marketplace distribution, not yet listed",
+      "when": "General availability while you build traction.",
+      "level": 3,
+      "wait": "None, but capped at 25 installs",
+      "evidence": "sourced",
+      "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot", "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"]
+    },
+    {
+      "name": "Listed on HubSpot Marketplace",
+      "when": "You need more than 25 installs.",
+      "level": 4,
+      "wait": "Manual review (duration unpublished) after reaching 3 active unaffiliated installs",
+      "evidence": "sourced",
+      "sources": ["https://developers.hubspot.com/app-partners/set-up"]
+    },
+    {
+      "name": "AI connector listing",
+      "when": "Your app mainly connects HubSpot to external generative-AI tools.",
+      "level": 5,
+      "wait": "Must use user-level permissions and HubSpot's MCP server to be listed",
+      "evidence": "sourced",
+      "sources": ["https://developers.hubspot.com/app-partners/set-up", "https://community.hubspot.com/t/ai-connector-as-legacy-public-app-install-limitation/148177"]
+    }
+  ],
+  "requirements": [
+    { "text": "A HubSpot developer account (free) and the HubSpot CLI, authenticated with `hs account auth`.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] },
+    { "text": "OAuth redirect URL(s) and the scopes you need, declared in the project's app-hsmeta.json.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] },
+    { "text": "For listing: OAuth as the only auth method, at least 3 active unaffiliated installs in the last 30 days, accurate scope/shared-data docs, and live public URLs.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] }
+  ],
+  "stages": [
+    {
+      "title": "Create the app project",
+      "owner": "you + agent",
+      "duration": "30–60 minutes",
+      "steps": [
+        { "text": "Install the HubSpot CLI and run `hs account auth` to connect it to your developer account.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] },
+        { "text": "Run `hs project create`, choose an App base, pick marketplace or private distribution, and OAuth auth.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] },
+        { "text": "Edit app-hsmeta.json: set redirectUrls and requiredScopes (the boilerplate uses localhost:3000/oauth-callback).", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"] },
+        { "text": "Upload the project to HubSpot to create the app, then copy the client ID and secret from the app's settings.", "evidence": "uncertain", "note": "Upload/deploy step described in HubSpot docs; exact UI location of credentials not checked." }
+      ]
+    },
+    {
+      "title": "Install with early customers",
+      "owner": "you",
+      "duration": "Days to weeks",
+      "steps": [
+        { "text": "Share the install link. Before listing, a marketplace-distribution app can be installed in up to 25 accounts.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot"] },
+        { "text": "Reach 3 active, unaffiliated installs (successful API activity in the last 30 days) to qualify for listing.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] }
+      ]
+    },
+    {
+      "title": "Submit a Marketplace listing",
+      "owner": "you",
+      "duration": "Prep: a few hours. Review: unpublished.",
+      "steps": [
+        { "text": "Build the listing in your developer account: pricing matching your website, a shared-data table matching your scopes, and working public URLs.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] },
+        { "text": "Submit for manual review by HubSpot's Ecosystem Quality team. Only one app can be under review at a time.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] }
+      ]
+    }
+  ],
+  "gotchas": [
+    { "text": "The 25-install cap applies to apps created on or migrated to platform 2025.2 (enforced from Sept 22, 2025). Legacy public apps are still supported, but new features target the new platform.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits", "https://developers.hubspot.com/apps"] },
+    { "text": "AI connectors must require user-level permissions and be built with HubSpot's MCP Server to be listed. A HubSpot reply in the community notes the MCP server covered only CRM reads at the time.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up", "https://community.hubspot.com/t/ai-connector-as-legacy-public-app-install-limitation/148177"], "note": "The read-only detail comes from a community thread and may be out of date." },
+    { "text": "Only request scopes you use. Reviewers check the shared-data table against requested scopes.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/app-partners/set-up"] },
+    { "text": "If you only need a token for your own account, HubSpot suggests a legacy private app instead of the CLI flow.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/docs/apps/developer-platform/overview"] }
+  ],
+  "blockers": [
+    { "problem": "New customers can't install: the app hit the install limit.", "fix": "You've reached 25 installs without a listing. Get 3 active unaffiliated installs and submit for listing, or use private distribution for a small allowlist.", "evidence": "sourced", "sources": ["https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"] },
+    { "problem": "Listing rejected as an AI connector.", "fix": "Rebuild on HubSpot's MCP server with user-level permissions, or keep distributing unlisted within the cap.", "evidence": "sourced", "sources": ["https://community.hubspot.com/t/ai-connector-as-legacy-public-app-install-limitation/148177"] }
+  ],
+  "agentCan": [
+    "Generate the app-hsmeta.json with your redirect URLs and minimal scopes",
+    "Run the CLI commands for you if it has a terminal",
+    "Draft the shared-data table and check it matches your scopes"
+  ],
+  "youMust": [
+    "Authenticate the CLI with your HubSpot account",
+    "Recruit the 3 active, unaffiliated installs",
+    "Agree to the App Partner Program terms and submit the listing"
+  ],
+  "openQuestions": [
+    "Marketplace review duration (not published).",
+    "Whether HubSpot's MCP server now supports write operations (the community note may be stale)."
+  ],
+  "sources": [
+    { "title": "HubSpot: Create an app (developer platform)", "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app" },
+    { "title": "HubSpot changelog: Marketplace distribution install limits", "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits" },
+    { "title": "HubSpot: Manage apps in HubSpot", "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot" },
+    { "title": "HubSpot: App listing requirements", "url": "https://developers.hubspot.com/app-partners/set-up" },
+    { "title": "HubSpot Community: AI connector install limitation", "url": "https://community.hubspot.com/t/ai-connector-as-legacy-public-app-install-limitation/148177" }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": []
+  }
+}

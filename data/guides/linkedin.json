@@ -1,0 +1,118 @@
+{
+  "slug": "linkedin",
+  "app": "LinkedIn",
+  "website": "https://www.linkedin.com",
+  "category": "Social",
+  "consoleUrl": "https://www.linkedin.com/developers/apps",
+  "summary": "Two very different answers. Sign-in and posting as the user are self-serve: add 'Sign In with LinkedIn using OpenID Connect' and 'Share on LinkedIn' to your app and you're done. Nearly everything else an agent might want (managing company pages, ads, analytics) sits behind vetted programs that need an access form and LinkedIn's approval, and can be refused. Plan for 60-day tokens: refresh tokens are only for approved partners.",
+  "difficulty": {
+    "level": 5,
+    "rationale": "Headline is Gated because most agent use cases beyond 'post as me' need vetted API access. Sign-in and personal posting alone are Easy (2)."
+  },
+  "timeline": {
+    "buildTime": "30–60 minutes, plus however long your company Page admin takes to verify the app",
+    "approvalWait": "Self-serve products: none. Vetted products: unpublished. Community Management starts with a Development tier, then needs a second Standard-tier application with a screen recording.",
+    "beforeApproval": "Sign-in (openid, profile, email) and posting on the member's behalf (w_member_social) work right away."
+  },
+  "variants": [
+    {
+      "name": "Sign in + post as the member",
+      "when": "openid, profile, email, w_member_social.",
+      "level": 2,
+      "wait": "None (self-serve products)",
+      "evidence": "sourced",
+      "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access"]
+    },
+    {
+      "name": "Manage company pages (Community Management API)",
+      "when": "Post as an organization, read comments, followers and page analytics.",
+      "level": 5,
+      "wait": "Vetting review; Development tier first, then Standard tier",
+      "evidence": "sourced",
+      "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review", "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"]
+    },
+    {
+      "name": "Ads, lead sync, other marketing APIs",
+      "when": "Advertising API and other Marketing Developer Platform products.",
+      "level": 5,
+      "wait": "Partner application and approval",
+      "evidence": "sourced",
+      "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access", "https://learn.microsoft.com/en-us/linkedin/marketing/quick-start"]
+    }
+  ],
+  "requirements": [
+    { "text": "A LinkedIn Page for your company. Apps are associated with a Page, and a Page super admin must approve (verify) the association.", "evidence": "sourced", "sources": ["https://www.linkedin.com/help/learning/answer/a1665329"] },
+    { "text": "For vetted products: a verified organization website and domain, an app verified by that company's Page, and a screen recording of your app.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review"] },
+    { "text": "A plan for re-authorization every 60 days unless you're approved for programmatic refresh tokens.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens", "https://developer.linkedin.com/support/faq"] }
+  ],
+  "stages": [
+    {
+      "title": "Create the app and verify it",
+      "owner": "you",
+      "duration": "30 minutes + admin turnaround",
+      "steps": [
+        { "text": "In the Developer Portal, click Create app and associate it with your company's LinkedIn Page.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] },
+        { "text": "Settings tab → Verify → Generate URL, then send the URL to your Page super admin to approve.", "evidence": "sourced", "sources": ["https://www.linkedin.com/help/learning/answer/a1665329"] },
+        { "text": "Add your redirect URLs on the Auth tab and copy the client ID and secret.", "evidence": "uncertain" }
+      ]
+    },
+    {
+      "title": "Add self-serve products",
+      "owner": "you + agent",
+      "duration": "5 minutes",
+      "steps": [
+        { "text": "Products tab: add 'Sign In with LinkedIn using OpenID Connect' (openid, profile, email).", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2"] },
+        { "text": "Add 'Share on LinkedIn' for w_member_social: post, comment and like as the member.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access"] }
+      ]
+    },
+    {
+      "title": "Apply for vetted access (only if needed)",
+      "owner": "you",
+      "duration": "Unpublished; weeks is a reasonable planning assumption",
+      "steps": [
+        { "text": "Community Management API must be the only product on its app. Create a separate app for it if yours already has other products.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] },
+        { "text": "Request access on the Products tab and complete the vetting survey within 21 days.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] },
+        { "text": "Once approved for the Development tier, apply for Standard tier with a screen recording of your app.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/marketing/quick-start", "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] }
+      ]
+    }
+  ],
+  "gotchas": [
+    { "text": "Access tokens last 60 days. Programmatic refresh tokens (365 days) are only for approved partners; everyone else must have members re-authorize.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens", "https://developer.linkedin.com/support/faq"] },
+    { "text": "If your app already has other products, the Community Management request button is grayed out.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] },
+    { "text": "Sign In with LinkedIn (OIDC) doesn't verify identity and must not be marketed as identity verification.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2"] },
+    { "text": "Reading a member's feed, connections or messages isn't among the self-serve permissions. Don't plan an agent around it without confirmed partner access.", "evidence": "uncertain", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access"], "note": "Inferred from what the open-permissions list omits." }
+  ],
+  "blockers": [
+    { "problem": "App stuck unverified.", "fix": "Only a super admin of the associated LinkedIn Page can approve. Find who that is and send them the verification URL again.", "evidence": "sourced", "sources": ["https://www.linkedin.com/help/learning/answer/a1665329"] },
+    { "problem": "Community Management 'Request access' is grayed out.", "fix": "Create a new app on the same Page with no other products and apply from there.", "evidence": "sourced", "sources": ["https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide"] },
+    { "problem": "Users disconnected after two months.", "fix": "Tokens expired (60 days). Prompt re-authorization ahead of expiry; refresh tokens need partner approval.", "evidence": "sourced", "sources": ["https://developer.linkedin.com/support/faq"] }
+  ],
+  "agentCan": [
+    "Tell you whether your use case fits self-serve permissions or needs vetted access, before you build",
+    "Fill in the app form and add self-serve products",
+    "Draft the vetting-survey answers and a screen-recording script"
+  ],
+  "youMust": [
+    "Have (or get) a Page super admin to verify the app",
+    "Submit and own the vetting application and its 21-day survey",
+    "Accept that LinkedIn can refuse vetted access"
+  ],
+  "openQuestions": [
+    "Review times for vetted products are not published.",
+    "Which permissions your specific agent use case needs: confirm against LinkedIn's current open-permissions list."
+  ],
+  "sources": [
+    { "title": "LinkedIn: Getting access (open permissions)", "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access" },
+    { "title": "LinkedIn: Sign In with LinkedIn using OpenID Connect", "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2" },
+    { "title": "LinkedIn Help: Send an app verification request", "url": "https://www.linkedin.com/help/learning/answer/a1665329" },
+    { "title": "LinkedIn: Community Management app review", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review" },
+    { "title": "LinkedIn: API partner support guide", "url": "https://learn.microsoft.com/en-us/linkedin/shared/linkedin-api-partner-support-guide" },
+    { "title": "LinkedIn: Programmatic refresh tokens", "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/programmatic-refresh-tokens" },
+    { "title": "LinkedIn Developer FAQ", "url": "https://developer.linkedin.com/support/faq" }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": []
+  }
+}

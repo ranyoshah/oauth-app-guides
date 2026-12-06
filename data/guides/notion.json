@@ -1,0 +1,114 @@
+{
+  "slug": "notion",
+  "app": "Notion",
+  "website": "https://www.notion.com",
+  "category": "Productivity",
+  "consoleUrl": "https://app.notion.com/developers/connections",
+  "summary": "Notion is quick and needs no approval: create a public connection, choose OAuth, and any workspace can authorize it straight away. Review applies only if you want a Marketplace listing. The one trap is irreversible: pick 'Any workspace' when you create the connection, because installation scope can't be changed afterwards.",
+  "difficulty": {
+    "level": 2,
+    "rationale": "Self-serve and usable immediately. The only review (Marketplace listing) is optional."
+  },
+  "timeline": {
+    "buildTime": "10–20 minutes",
+    "approvalWait": "None for OAuth. Marketplace review timing isn't published.",
+    "beforeApproval": "Everything works: any Notion user can authorize your connection without a Marketplace listing."
+  },
+  "variants": [
+    {
+      "name": "Public connection (any workspace)",
+      "when": "Your agent's users each connect their own Notion workspace.",
+      "level": 2,
+      "wait": "None",
+      "evidence": "sourced",
+      "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview", "https://developers.notion.com/guides/authorization/overview"]
+    },
+    {
+      "name": "OAuth limited to selected workspaces",
+      "when": "Only specific known workspaces will install it.",
+      "level": 1,
+      "wait": "None, but it can never be listed and can't be widened later",
+      "evidence": "sourced",
+      "sources": ["https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"]
+    },
+    {
+      "name": "Notion Marketplace listing",
+      "when": "You want discovery inside Notion's Marketplace.",
+      "level": 3,
+      "wait": "Security review; timing not published",
+      "evidence": "uncertain",
+      "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"]
+    }
+  ],
+  "requirements": [
+    { "text": "A Notion account and workspace. The workspace you're in when you create the connection becomes its permanent development workspace.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+    { "text": "One or more redirect URIs for your OAuth callback.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+    { "text": "A decision on capabilities (read content, update content, insert content, user info), set on the Configuration tab.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] }
+  ],
+  "stages": [
+    {
+      "title": "Create the public connection",
+      "owner": "you + agent",
+      "duration": "5–10 minutes",
+      "steps": [
+        { "text": "In the Developer portal, open Developer connections → New connection and give it a name.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+        { "text": "Choose OAuth as the authentication method and add your redirect URIs.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+        { "text": "Set 'Installable in' to Any workspace. This cannot be changed later.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+        { "text": "Create the connection, then pick capabilities on the Configuration tab and copy the OAuth client ID and secret.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] }
+      ]
+    },
+    {
+      "title": "Connect and test",
+      "owner": "you",
+      "duration": "5 minutes",
+      "steps": [
+        { "text": "Authorization works as soon as client credentials and redirect URI are configured. No Marketplace submission is needed.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/authorization/overview"] },
+        { "text": "During authorization the user picks which pages to share. Your agent only sees those pages.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] }
+      ]
+    },
+    {
+      "title": "Optional: list on the Marketplace",
+      "owner": "you",
+      "duration": "Listing: about an hour. Review: unpublished.",
+      "steps": [
+        { "text": "From the Marketplace listing dashboard, start a connection listing (name, description, category, images), save the draft and submit for review.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"] },
+        { "text": "Public connections must pass a Notion security review before they're listed.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] }
+      ]
+    }
+  ],
+  "gotchas": [
+    { "text": "Installation scope and development workspace are both fixed at creation. Choosing 'selected workspaces' means building a new connection later if you go public.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview", "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+    { "text": "Each user authorizes individually. A teammate in the same workspace doesn't inherit another user's connection.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+    { "text": "Agents only see pages the user picked at authorization. 'The agent can't find my page' usually means it wasn't shared.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"] },
+    { "text": "Notion renamed 'integrations' to 'connections' and moved the portal. Older tutorials pointing to notion.so/my-integrations may not match the current UI.", "evidence": "uncertain", "note": "Inferred from the current docs' terminology; the UI may redirect." }
+  ],
+  "blockers": [
+    { "problem": "You created a 'selected workspaces' connection and now need any workspace to install it.", "fix": "You can't convert it. Create a new public connection with 'Any workspace' and migrate users.", "evidence": "sourced", "sources": ["https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview"] },
+    { "problem": "Agent returns 'object not found' for a page the user can see.", "fix": "The page wasn't granted during authorization. Have the user re-run authorization or share the page with the connection.", "evidence": "uncertain" }
+  ],
+  "agentCan": [
+    "Open the Developer portal and fill in the connection name and redirect URIs",
+    "Remind you to set 'Any workspace' before you click Create",
+    "Run a test authorization and list which pages were shared"
+  ],
+  "youMust": [
+    "Create the connection while signed in to the workspace that should own it",
+    "Copy and store the client secret",
+    "Submit the Marketplace listing yourself, if you want one"
+  ],
+  "openQuestions": [
+    "Marketplace security review timeline (Notion doesn't publish one).",
+    "Whether access tokens for public connections expire (not covered on the pages checked)."
+  ],
+  "sources": [
+    { "title": "Notion: Public integrations overview", "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview" },
+    { "title": "Notion: Authorization overview", "url": "https://developers.notion.com/guides/authorization/overview" },
+    { "title": "Notion: OAuth integrations (selected workspaces)", "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview" },
+    { "title": "Notion: List on the Marketplace", "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing" }
+  ],
+  "meta": {
+    "origin": "curated",
+    "lastChecked": "2026-12-06",
+    "verificationNotes": []
+  }
+}
