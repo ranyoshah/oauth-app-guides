@@ -258,6 +258,16 @@ export default function GuideView({ guide: g, shareUrl }: { guide: Guide; shareU
             </li>
           ))}
         </ol>
+        {g.meta.searchSuggestionsHtml && (
+          <div className="search-suggestions">
+            <div className="muted">Google Search suggestions used for this guide</div>
+            <iframe
+              title="Google Search suggestions"
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
+              srcDoc={`<base target="_blank">${g.meta.searchSuggestionsHtml}`}
+            />
+          </div>
+        )}
         {(g.meta.verificationNotes?.length ?? 0) > 0 && (
           <div className="vnotes">
             <h3>How this guide was checked</h3>

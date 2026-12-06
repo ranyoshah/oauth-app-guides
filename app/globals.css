@@ -168,6 +168,8 @@ table.variants { width: 100%; border-collapse: collapse; background: var(--surfa
 .vnotes h3 { font-size: 0.95rem; margin-bottom: 4px; }
 .vnotes ul { margin: 0; padding-left: 18px; }
 .regen { margin-top: 28px; color: var(--muted); }
+.search-suggestions { margin-top: 18px; font-size: 0.85rem; }
+.search-suggestions iframe { width: 100%; height: 110px; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 6px; background: #fff; }
 
 /* Generation */
 .run h1 { margin-bottom: 6px; }

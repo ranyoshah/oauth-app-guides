@@ -60,15 +60,16 @@ export default function About() {
 
       <h2>The live agent</h2>
       <p>
-        For apps outside the library, an agent (Claude, using Anthropic&rsquo;s server-side web search and web fetch tools)
-        researches the provider in real time: developer docs, review requirements, rate limits for unreviewed apps, and
-        changelogs. It must finish by calling a <code>submit_guide</code> tool with a strict schema, so its output renders
-        exactly like curated guides. Then code, not the model, enforces the evidence rules:
+        For apps outside the library, an agent researches the provider in real time: developer docs, review requirements,
+        rate limits for unreviewed apps, and changelogs. It runs on either <b>Gemini 2.5 Flash</b> with Grounding with
+        Google Search (free tier) or <b>Claude</b> with Anthropic&rsquo;s web search and web fetch tools. Either way, its output
+        must match the same strict guide schema, so it renders exactly like curated guides. Then code, not the model,
+        enforces the evidence rules:
       </p>
       <ul>
         <li>Agent guides can never claim &ldquo;tested&rdquo;; the agent only read sources.</li>
         <li>A &ldquo;sourced&rdquo; claim with no URL is downgraded to ❓.</li>
-        <li>Any cited URL that didn&rsquo;t appear in the agent&rsquo;s search results or fetched pages is removed, and the claim is downgraded. This stops invented links.</li>
+        <li>Any cited URL that didn&rsquo;t appear in the agent&rsquo;s search results or fetched pages is removed, and the claim is downgraded. This stops invented links. (Gemini&rsquo;s grounding links are Google redirects; they&rsquo;re resolved to the real page first.)</li>
       </ul>
       <p>Generated guides are labelled &ldquo;AI-generated, not human-reviewed&rdquo; and show the research trace.</p>
 

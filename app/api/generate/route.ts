@@ -1,5 +1,26 @@
 import { runAgent, type AgentEvent } from "@/lib/agent";
+import { runGeminiAgent } from "@/lib/gemini";
 import { runMockAgent } from "@/lib/mock";
+
+/**
+ * Which research agent runs: AGENT_PROVIDER forces one ("anthropic" | "gemini");
+ * otherwise Claude if ANTHROPIC_API_KEY is set, else free-tier Gemini if GEMINI_API_KEY is set.
+ */
+function pickAgent(app: string, signal: AbortSignal): AsyncGenerator<AgentEvent> {
+  if (process.env.AGENT_MOCK) return runMockAgent(app);
+  const forced = process.env.AGENT_PROVIDER?.toLowerCase();
+  if (forced === "gemini") return runGeminiAgent(app, signal);
+  if (forced === "anthropic") return runAgent(app, signal);
+  if (process.env.ANTHROPIC_API_KEY) return runAgent(app, signal);
+  if (process.env.GEMINI_API_KEY) return runGeminiAgent(app, signal);
+  return (async function* () {
+    yield {
+      type: "error" as const,
+      message:
+        "Live generation isn't configured. Add GEMINI_API_KEY (free, from aistudio.google.com) or ANTHROPIC_API_KEY in the server's environment variables.",
+    };
+  })();
+}
 import { slugify } from "@/lib/guides";
 import { latestFor, saveGuide } from "@/lib/store";
 
@@ -33,7 +54,7 @@ export async function POST(req: Request) {
             return;
           }
         }
-        const agent = process.env.AGENT_MOCK ? runMockAgent(app) : runAgent(app, req.signal);
+        const agent = pickAgent(app, req.signal);
         for await (const ev of agent) {
           if (ev.type === "done") {
             ev.guide.slug = slugify(ev.guide.app || app);

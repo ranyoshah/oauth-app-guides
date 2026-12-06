@@ -103,5 +103,7 @@ export interface Guide {
     /** Free-form verification notes shown at the bottom of the guide. */
     verificationNotes?: string[];
     model?: string;
+    /** Google Search suggestions HTML, which must be shown with Gemini-grounded results. */
+    searchSuggestionsHtml?: string;
   };
 }

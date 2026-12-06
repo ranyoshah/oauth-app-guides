@@ -24,7 +24,7 @@ For apps outside the library, an **AI research agent generates a guide live** (a
 
 ```bash
 npm install
-cp .env.example .env.local      # add ANTHROPIC_API_KEY for live generation
+cp .env.example .env.local      # add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY for live generation
 npm run dev                      # http://localhost:3000
 ```
 
@@ -32,11 +32,13 @@ To work on the UI without an API key, set `AGENT_MOCK=1`; the agent then replays
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | For live generation | Research agent (Claude + server-side web search/fetch) |
-| `ANTHROPIC_MODEL` | No | Defaults to `claude-sonnet-5-5` |
+| `GEMINI_API_KEY` | One of these two, for live generation | **Free option.** Gemini 2.5 Flash with Grounding with Google Search on the Gemini API free tier. Get a key at aistudio.google.com. |
+| `ANTHROPIC_API_KEY` | One of these two, for live generation | Paid option. Claude with server-side web search and web fetch; reads pages more thoroughly. Used first if both keys are set. |
+| `AGENT_PROVIDER` | No | Force `gemini` or `anthropic` |
+| `GEMINI_MODEL` / `ANTHROPIC_MODEL` | No | Defaults: `gemini-2.5-flash` / `claude-sonnet-5-5` |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | No | Upstash Redis (Vercel Marketplace) for short `/g/<id>` share links and caching. Without them, the guide is compressed into the share link itself. |
 
-**Deploy on Vercel:** import the repo, add `ANTHROPIC_API_KEY`, deploy. The generate route sets `maxDuration = 300`.
+**Deploy on Vercel:** import the repo, add `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY`), deploy. The generate route sets `maxDuration = 300`.
 
 ## How it works
 
@@ -46,12 +48,15 @@ app/page.tsx            library + lookup (known apps → guide, others → live 
 app/guides/[slug]       curated guide pages (static)
 app/api/generate        SSE endpoint running the agent
 lib/agent.ts            Claude + web_search + web_fetch → must call submit_guide (JSON schema)
+lib/gemini.ts           free alternative: Gemini + Google Search grounding → notes → JSON-schema guide
 lib/evidence.ts         code-enforced evidence rules for agent output
 app/g, app/g/[id]       shareable generated guides (in the URL hash, or Redis)
 scripts/lint-guides.mjs checks every 📄 claim in curated guides has a source
 ```
 
-**Agent design.** A single Claude conversation with Anthropic's server-side `web_search` (≤8) and `web_fetch` (≤5) tools and one client tool, `submit_guide`, whose input schema is the guide format. The prompt tells it what developers need answered, where to look (official docs and changelogs first, community posts only for real-world timelines), and the difficulty scale. If it stops without submitting, or nears the time limit, the next turn forces `submit_guide`.
+**Two interchangeable agents.** The free **Gemini** agent makes two calls: (1) research with Grounding with Google Search, plus URL context to read pages where the key allows it; (2) format the notes into the guide schema with JSON output. Gemini 2.5 can't combine search with a response schema, hence the split. Grounding returns Google redirect links, which are resolved to the real pages, and each grounded sentence is tagged with its source number before formatting. Google's search suggestions are shown on the guide, as grounding requires. The **Claude** agent is described below.
+
+**Claude agent design.** A single Claude conversation with Anthropic's server-side `web_search` (≤8) and `web_fetch` (≤5) tools and one client tool, `submit_guide`, whose input schema is the guide format. The prompt tells it what developers need answered, where to look (official docs and changelogs first, community posts only for real-world timelines), and the difficulty scale. If it stops without submitting, or nears the time limit, the next turn forces `submit_guide`.
 
 **Evidence rules are enforced in code, not left to the model:** agent guides can't claim ✅. A 📄 claim without a URL becomes ❓. Any cited URL the agent never actually saw in results or fetched pages is removed and the claim downgraded. See [VERIFICATION.md](VERIFICATION.md).
 
