@@ -290,8 +290,8 @@ export async function* runGeminiAgent(appQuery: string, signal?: AbortSignal): A
     }
     for (const u of cand?.urlContextMetadata?.urlMetadata ?? []) {
       if (!u.retrievedUrl) continue;
-      stats.fetches++;
       const ok = !u.urlRetrievalStatus || /SUCCESS/.test(u.urlRetrievalStatus);
+      if (ok) stats.fetches++;
       yield { type: "fetch", url: u.retrievedUrl };
       yield { type: "fetched", url: u.retrievedUrl, ok };
       if (ok) addSource(u.retrievedUrl);
@@ -337,8 +337,8 @@ export async function* runGeminiAgent(appQuery: string, signal?: AbortSignal): A
         const cand = r.candidates?.[0];
         for (const u of cand?.urlContextMetadata?.urlMetadata ?? []) {
           if (!u.retrievedUrl) continue;
-          stats.fetches++;
           const ok = !u.urlRetrievalStatus || /SUCCESS/.test(u.urlRetrievalStatus);
+          if (ok) stats.fetches++;
           yield { type: "fetch", url: u.retrievedUrl };
           yield { type: "fetched", url: u.retrievedUrl, ok };
           if (ok) addSource(u.retrievedUrl);

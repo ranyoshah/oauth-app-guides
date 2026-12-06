@@ -114,7 +114,6 @@ export async function* runAgent(appQuery: string, signal?: AbortSignal): AsyncGe
         stats.searches++;
         push({ type: "search", query: String(b.input?.query ?? "") });
       } else if (b.type === "server_tool_use" && b.name === "web_fetch") {
-        stats.fetches++;
         push({ type: "fetch", url: String(b.input?.url ?? "") });
       } else if (b.type === "web_search_tool_result") {
         const results = Array.isArray(b.content) ? b.content : [];
@@ -124,7 +123,10 @@ export async function* runAgent(appQuery: string, signal?: AbortSignal): AsyncGe
       } else if (b.type === "web_fetch_tool_result") {
         const url = b.content?.url;
         const ok = b.content?.type === "web_fetch_result";
-        if (ok && url) seenUrls.push(url);
+        if (ok && url) {
+          seenUrls.push(url);
+          stats.fetches++;
+        }
         push({ type: "fetched", url: url ?? "", ok });
       } else if (b.type === "text" && typeof b.text === "string" && b.text.trim()) {
         push({ type: "thinking", text: b.text.trim().slice(0, 280) });
