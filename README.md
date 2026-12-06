@@ -12,6 +12,8 @@ A developer building an AI agent often needs their own OAuth app with each provi
 
 For apps outside the library, an **AI research agent generates a guide live** (about 1–3 minutes), streaming its searches and the pages it reads.
 
+**Live:** https://oauth-app-guides-six.vercel.app
+
 ## Demo
 
 - **Library:** GitHub (Trivial), Notion (Easy), Slack (Easy, or Moderate if you read history), HubSpot (Moderate), Gmail (Hard), LinkedIn (Gated). They were chosen to cover different kinds of difficulty, not to be the biggest apps.
