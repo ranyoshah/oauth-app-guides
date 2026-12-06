@@ -32,7 +32,7 @@ To work on the UI without an API key, set `AGENT_MOCK=1`; the agent then replays
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | One of these two, for live generation | **Free option.** Gemini 2.5 Flash with Grounding with Google Search on the Gemini API free tier. Get a key at aistudio.google.com. |
+| `GEMINI_API_KEY` | One of these two, for live generation | **Free option.** Gemini API free tier (key from aistudio.google.com). Uses Google Search grounding where the model and tier include it; on new free keys (Gemini 3.x, no free search) it reads the provider's official docs pages directly instead. See VERIFICATION.md §5. |
 | `ANTHROPIC_API_KEY` | One of these two, for live generation | Paid option. Claude with server-side web search and web fetch; reads pages more thoroughly. Used first if both keys are set. |
 | `AGENT_PROVIDER` | No | Force `gemini` or `anthropic` |
 | `GEMINI_MODEL` / `ANTHROPIC_MODEL` | No | Defaults: `gemini-2.5-flash` / `claude-sonnet-5-5` |
@@ -54,7 +54,7 @@ app/g, app/g/[id]       shareable generated guides (in the URL hash, or Redis)
 scripts/lint-guides.mjs checks every 📄 claim in curated guides has a source
 ```
 
-**Two interchangeable agents.** The free **Gemini** agent makes two calls: (1) research with Grounding with Google Search, plus URL context to read pages where the key allows it; (2) format the notes into the guide schema with JSON output. Gemini 2.5 can't combine search with a response schema, hence the split. Grounding returns Google redirect links, which are resolved to the real pages, and each grounded sentence is tagged with its source number before formatting. Google's search suggestions are shown on the guide, as grounding requires. The **Claude** agent is described below.
+**Two interchangeable agents.** The free **Gemini** agent tries models in order (skipping any the key can't use) and picks the best research mode allowed: *search* (Grounding with Google Search + URL context), *read* (the model names the official doc URLs it expects and URL context reads them; only pages that load count as sources), or *memory* (no web access; every claim is marked uncertain). It then formats the notes into the guide schema with JSON output. Gemini 2.5 can't combine search with a response schema, hence the split. Grounding returns Google redirect links, which are resolved to the real pages, and each grounded sentence is tagged with its source number before formatting. Google's search suggestions are shown on the guide, as grounding requires. The **Claude** agent is described below.
 
 **Claude agent design.** A single Claude conversation with Anthropic's server-side `web_search` (≤8) and `web_fetch` (≤5) tools and one client tool, `submit_guide`, whose input schema is the guide format. The prompt tells it what developers need answered, where to look (official docs and changelogs first, community posts only for real-world timelines), and the difficulty scale. If it stops without submitting, or nears the time limit, the next turn forces `submit_guide`.
 

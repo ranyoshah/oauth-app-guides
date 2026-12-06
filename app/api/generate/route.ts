@@ -57,6 +57,9 @@ export async function POST(req: Request) {
         const agent = pickAgent(app, req.signal);
         for await (const ev of agent) {
           if (ev.type === "done") {
+            // Models sometimes name the guide "Zoom OAuth App" or "Slack API": keep just the app name.
+            ev.guide.app =
+              (ev.guide.app || app).replace(/\s+(OAuth\s+App|OAuth|API|App|Integration)s?$/i, "").trim() || app;
             ev.guide.slug = slugify(ev.guide.app || app);
             ev.id = await saveGuide(ev.guide).catch(() => undefined);
           }

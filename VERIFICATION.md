@@ -69,4 +69,17 @@ Every generated guide is labelled "AI-generated · not human-reviewed" and shows
 - **CASA price and tier** depend on the app; prices come only from community reports.
 - **Slack's Marketplace minimum** (5 vs 10): sources conflict.
 - **HubSpot's credentials UI** on the 2025.2 platform: the CLI flow is documented, but we didn't check where the client secret appears.
-- **The live agent against the real API**: built to Anthropic's documented tool formats and tested end to end in mock mode. A real run needs `ANTHROPIC_API_KEY` set in deployment.
+- **The Claude agent against the real API**: built to Anthropic's documented tool formats and tested end to end in mock mode only (no Anthropic key was used).
+
+## 5. Live agent: real run on the deployed site (free Gemini key)
+
+On 2026-12-06 we generated a Zoom guide on the live site with a new free-tier Gemini key:
+
+| Observation | What we changed |
+|---|---|
+| `gemini-2.5-flash` returned "no longer available to new users" | The agent now tries a chain of models and skips ones a key can't use |
+| Google's pricing page lists free Google Search grounding only for Gemini 2.5 models; Gemini 3.x has none on the free tier | Added a **read mode**: the model names the official doc URLs it expects, URL context reads them, and only pages that actually load count as sources |
+| The run used `gemini-3.5-flash-lite` in read mode: 4 official Zoom pages read, guide in 18 s, 17 📄 / 1 ❓ claims | The one ❓ was a claim citing a page that returned access restrictions, so the evidence check worked as intended |
+| The model titled the guide "Zoom OAuth App" | The app name is now normalised |
+
+**Limitation this exposes:** with a new free key there's no live web search, so guides are only as current as the official pages the model knows to look for. With an Anthropic key (or a Gemini key that has grounding) the agent searches the web.
